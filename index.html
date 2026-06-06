@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>راحة — Prototype</title>
+<style>
+:root{--bg:#f7fafc;--card:#fff;--teal:#1f5b78;--teal2:#2f8aa2;--soft:#e8f5f8;--orange:#f29a32;--orangeSoft:#fff4e8;--ink:#173247;--muted:#6b7d8d;--line:#dce8ee;--green:#10b981;--red:#ef4444;--shadow:0 22px 55px rgba(31,91,120,.18)}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#edf5f7);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);padding:18px}
+.phone{width:420px;max-width:100%;height:860px;border:10px solid #1b2430;border-radius:42px;background:var(--bg);overflow:hidden;box-shadow:0 35px 90px rgba(17,24,39,.24)}
+.status{height:34px;background:#1b2430;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;direction:ltr;font-size:12px}
+.screen{display:none;height:calc(100% - 34px);overflow:auto;padding:18px}.screen.active{display:block}.screen::-webkit-scrollbar{width:0}
+.centered{min-height:100%;display:flex;flex-direction:column;justify-content:center}.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.back{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;cursor:pointer}.ghost{width:42px;height:42px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,var(--teal),var(--teal2));display:grid;place-items:center;box-shadow:0 14px 28px rgba(31,91,120,.22);flex:none}.logo svg{width:34px;height:34px}
+h1,h2,h3,h4,p{margin:0}h1{font-size:34px;line-height:1.15;color:var(--teal);letter-spacing:-.7px}h2{font-size:25px;color:var(--teal);letter-spacing:-.3px}h3{font-size:18px;color:var(--teal)}h4{font-size:15px}p{color:var(--muted);line-height:1.75;font-size:14px}
+.tagline{font-size:14px;color:var(--muted);margin-top:6px}.hero{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-radius:30px;padding:22px;box-shadow:var(--shadow);overflow:hidden;position:relative}.hero:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);left:-55px;top:-70px}.hero h2,.hero p{color:#fff;position:relative}.hero p{opacity:.88;margin-top:10px}
+.hero-list{margin-top:18px;position:relative;display:grid;gap:10px}.hero-item{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);padding:12px 14px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;font-size:14px}.dot{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.btn{width:100%;border:none;border-radius:17px;padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px;transition:.15s ease}.btn.primary{background:var(--orange);color:#fff;box-shadow:0 14px 24px rgba(242,154,50,.22)}.btn.secondary{background:#fff;color:var(--teal);border:1px solid var(--line)}.btn.teal{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}.btn:hover{transform:translateY(-1px)}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:17px;box-shadow:0 10px 26px rgba(31,91,120,.06);margin-top:12px}.soft{background:#fdf7ef;border:1px solid #f7d7ad;border-radius:24px;padding:17px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.role,.feature,.specialist{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;cursor:pointer;box-shadow:0 8px 20px rgba(31,91,120,.05)}.role:hover,.feature:hover,.specialist:hover{border-color:#9fcbd6;box-shadow:0 12px 26px rgba(31,91,120,.12)}
+.icon{width:46px;height:46px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--teal);margin-bottom:12px}.icon.orange{background:var(--orangeSoft);color:var(--orange)}.icon svg{width:25px;height:25px}
+label{display:block;margin:14px 0 7px;font-weight:700;font-size:13px;color:#37566a}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;color:var(--ink);outline:none;font-family:inherit;font-size:14px}textarea{min-height:92px;resize:none}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px}.stat b{font-size:23px;color:var(--teal);display:block}.stat span{font-size:12px;color:var(--muted)}
+.section{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:var(--orangeSoft);color:#b96410;font-size:12px;font-weight:800}
+.list{display:grid;gap:10px}.row{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.row-left{display:flex;gap:12px;align-items:flex-start}.avatar{width:44px;height:44px;border-radius:16px;background:var(--soft);color:var(--teal);display:grid;place-items:center;font-weight:900;flex:none}
+.tabs{position:sticky;bottom:0;padding-top:12px;margin-top:16px;background:linear-gradient(180deg,rgba(247,250,252,0),rgba(247,250,252,.96) 24%,#f7fafc 100%)}.tabs-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:16px;padding:11px 8px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}.tab.active{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-color:transparent}
+.notice{background:#fff9f1;border:1px dashed #f3bf7a;border-radius:18px;padding:14px;color:#7a4b16;font-size:13px;line-height:1.75;margin-top:12px}.progress{height:10px;background:#e6eef2;border-radius:999px;overflow:hidden;margin-top:10px}.bar{height:100%;background:linear-gradient(90deg,var(--orange),#ffc878);border-radius:inherit}.green{color:var(--green);font-weight:800}.success{text-align:center;min-height:100%;display:flex;flex-direction:column;justify-content:center}.check{width:82px;height:82px;border-radius:50%;background:#e9fbf4;border:1px solid #bdf0dc;margin:0 auto 18px;display:grid;place-items:center}.check:before{content:"";width:24px;height:12px;border-left:4px solid var(--green);border-bottom:4px solid var(--green);transform:rotate(-45deg);margin-top:-4px}
+
+/* Animated professional background */
+.screen{
+  position:relative;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(47,138,162,.12), transparent 28%),
+    radial-gradient(circle at 90% 12%, rgba(242,154,50,.10), transparent 25%),
+    linear-gradient(180deg,#f8fcfd 0%,#eef6f8 100%);
+}
+.screen:before,
+.screen:after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  filter:blur(.2px);
+}
+.screen:before{
+  width:220px;height:220px;
+  background:rgba(47,138,162,.08);
+  top:72px;left:-90px;
+  animation:floatOne 10s ease-in-out infinite;
+}
+.screen:after{
+  width:160px;height:160px;
+  background:rgba(242,154,50,.08);
+  bottom:70px;right:-70px;
+  animation:floatTwo 12s ease-in-out infinite;
+}
+.screen > *{position:relative;z-index:1}
+@keyframes floatOne{0%,100%{transform:translate(0,0)}50%{transform:translate(28px,32px)}}
+@keyframes floatTwo{0%,100%{transform:translate(0,0)}50%{transform:translate(-24px,-28px)}}
+.icon{
+  font-size:24px;
+  font-weight:900;
+}
+.icon span{line-height:1}
+.admin-card .icon{
+  margin-bottom:18px;
+}
+
+
+/* Professional line-icons and logout */
+.icon svg{width:26px;height:26px;display:block}
+.logout-btn{
+  position:absolute;
+  top:12px;
+  left:16px;
+  z-index:30;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.92);
+  color:var(--teal);
+  border-radius:14px;
+  padding:9px 12px;
+  font-size:12px;
+  font-weight:800;
+  box-shadow:0 8px 18px rgba(31,91,120,.10);
+  cursor:pointer;
+}
+.logout-btn:hover{background:#fff;transform:translateY(-1px)}
+.screen.has-logout{padding-top:54px}
+
+
+/* v8 fixes: clean utility bar + safe in-phone payment screens */
+.logout-btn{display:none !important}
+.utility-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 14px;
+  padding:2px 0;
+  position:relative;
+  z-index:20;
+}
+.logout-link,.lang-select{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.95);
+  color:var(--teal);
+  border-radius:15px;
+  padding:10px 13px;
+  font-size:12px;
+  font-weight:800;
+  box-shadow:0 8px 18px rgba(31,91,120,.08);
+}
+.logout-link{cursor:pointer}
+.lang-select{min-width:118px;outline:none}
+.screen.has-utility{padding-top:18px}
+.payment-header,.payment-card,.plan-card,.proof-card,.epay-wrap{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  box-shadow:0 10px 24px rgba(31,91,120,.06);
+  margin-top:12px;
+  max-width:100%;
+  overflow:hidden;
+}
+.plan-card.featured{
+  border:2px solid #f2c38b;
+  background:linear-gradient(180deg,#fffaf4 0%,#fff 100%);
+}
+.plan-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.plan-price{color:var(--teal);font-size:22px;font-weight:900}
+.kv{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px dashed #e4edf1;font-size:14px;color:var(--muted)
+}
+.kv:last-child{border-bottom:none}
+.method-list{display:grid;gap:10px;margin-top:12px}
+.method-btn{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:18px;
+  padding:14px 15px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;cursor:pointer;color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;text-align:right
+}
+.method-btn span{max-width:49%;white-space:normal;line-height:1.45}
+.method-btn:hover{border-color:#9fcbd6;box-shadow:0 10px 22px rgba(31,91,120,.08)}
+.money-note{
+  background:#eef8fb;border:1px solid #cde7ef;color:#24566e;border-radius:18px;
+  padding:13px;margin-top:12px;font-size:13px;line-height:1.75
+}
+.epay-wrap{background:#f5f6f7;border-color:#cfd7de}
+.epay-logo{color:#255b8d;font-size:24px;font-weight:900;letter-spacing:.3px}
+.epay-sub{font-size:12px;color:#6f7a86;margin-top:4px}
+.epay-title{margin-top:14px;color:#255b8d;font-size:20px;font-weight:900}
+.epay-card{margin-top:16px;background:#fff;border:1px solid #adc1d0;border-radius:20px;padding:14px}
+.epay-order{width:100%;border-collapse:collapse;margin-bottom:14px;overflow:hidden;border-radius:12px}
+.epay-order th{background:#376e9f;color:#fff;padding:9px;font-size:12px}
+.epay-order td{border:1px solid #b8c8d6;padding:10px 8px;text-align:center;color:#45515d;font-size:13px}
+.epay-card label,.proof-card label{display:block;margin:12px 0 6px;font-weight:700;font-size:13px;color:#37566a}
+.epay-card input,.epay-card select,.proof-card input,.proof-card textarea{
+  width:100%;min-width:0;border:1px solid #bfcdd8;border-radius:12px;padding:12px 13px;
+  background:#fff;font-family:inherit;font-size:14px
+}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-chip{
+  display:flex;align-items:center;justify-content:center;padding:11px 12px;background:#eef8fb;
+  color:#24566e;border:1px solid #cde7ef;border-radius:14px;font-size:13px;font-weight:900;margin-top:12px
+}
+.pending-box{text-align:center;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.pending-icon{
+  width:82px;height:82px;border-radius:50%;margin:0 auto 18px;
+  background:linear-gradient(135deg,#fff4e8,#ffe1b8);display:grid;place-items:center;
+  color:#cf7a15;font-size:34px;font-weight:900;box-shadow:0 14px 30px rgba(242,154,50,.18)
+}
+
+
+/* v9 visual fixes: identity logo + professional icons */
+.logo.identity-logo{
+  background:linear-gradient(135deg,#1f5b78 0%,#2f8aa2 58%,#6fc3d4 100%) !important;
+  border-radius:22px !important;
+  box-shadow:0 18px 38px rgba(31,91,120,.24) !important;
+  border:1px solid rgba(255,255,255,.35);
+}
+.logo.identity-logo svg{width:38px;height:38px}
+.login-brand-title{font-size:29px !important;color:var(--teal) !important;font-weight:900 !important;letter-spacing:-.4px}
+.icon svg{width:26px;height:26px;display:block}
+.feature .icon, .role .icon{font-size:0}
+.feature{transition:.16s ease}
+.feature:active{transform:scale(.985)}
+
+
+.student-tap{
+  text-align:right;
+  font-family:inherit;
+  color:inherit;
+}
+.student-tap h4,.student-tap p{pointer-events:none}
+
+
+
+/* Student dashboard cards: clickable without destroying icons during language switch */
+.student-tap{
+  cursor:pointer;
+  text-align:right;
+  font-family:inherit;
+  color:inherit;
+  border:none;
+}
+.student-tap h4,.student-tap p,.student-tap .icon,.student-tap .enter-chip{pointer-events:none}
+.student-tap:hover{border-color:#9fcbd6;box-shadow:0 14px 30px rgba(31,91,120,.12)}
+.student-tap:active{transform:scale(.985)}
+.enter-chip{
+  display:inline-flex;
+  margin-top:10px;
+  padding:6px 9px;
+  border-radius:999px;
+  background:#eef8fb;
+  color:var(--teal);
+  font-size:11px;
+  font-weight:800;
+}
+
+
+.full-width-card{
+  grid-column:1 / -1;
+}
+.group-type{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  box-shadow:0 10px 24px rgba(31,91,120,.06);
+  margin-top:12px;
+}
+.group-banner{
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border-radius:24px;
+  padding:18px;
+  color:#fff;
+  margin-top:12px;
+}
+.group-banner h3,.group-banner p{color:#fff}
+.video-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 11px;
+  border-radius:999px;
+  background:#fff4e8;
+  color:#b96410;
+  font-weight:800;
+  font-size:12px;
+  margin-top:8px;
+}
+
+
+/* Fix beneficiary grid card nesting */
+.beneficiary-grid .feature{
+  min-height:174px;
+}
+.beneficiary-grid .support-card{
+  grid-column:1 / -1;
+  min-height:150px;
+}
+.support-card .enter-chip{
+  display:inline-flex;
+  margin-top:10px;
+  padding:6px 9px;
+  border-radius:999px;
+  background:#eef8fb;
+  color:var(--teal);
+  font-size:11px;
+  font-weight:800;
+}
+
+
+/* v18: group pages as professional tappable app cards, not textbook text */
+.group-tiles{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:12px;
+}
+.group-tile{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:15px;
+  min-height:212px;
+  box-shadow:0 10px 24px rgba(31,91,120,.06);
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:.16s ease;
+}
+.group-tile:hover{
+  border-color:#9fcbd6;
+  box-shadow:0 14px 30px rgba(31,91,120,.12);
+  transform:translateY(-1px);
+}
+.group-tile:active{transform:scale(.985)}
+.group-tile .icon{
+  margin-bottom:10px;
+}
+.group-tile h4{
+  font-size:16px;
+  line-height:1.55;
+  margin-bottom:6px;
+}
+.group-tile p{
+  font-size:12.5px;
+  line-height:1.65;
+}
+.group-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:11px;
+}
+.group-chip{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 9px;
+  border-radius:999px;
+  background:#eef8fb;
+  color:var(--teal);
+  font-size:10.5px;
+  font-weight:900;
+}
+.group-chip.orange{
+  background:#fff4e8;
+  color:#b96410;
+}
+.group-chip.dark{
+  background:#e6eef2;
+  color:#24465b;
+}
+.group-wide-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  box-shadow:0 10px 24px rgba(31,91,120,.06);
+  margin-top:12px;
+  cursor:pointer;
+}
+.group-wide-card:hover{
+  border-color:#9fcbd6;
+  box-shadow:0 14px 30px rgba(31,91,120,.12);
+}
+.group-wide-head{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+.group-wide-head .icon{
+  flex:none;
+  margin:0;
+}
+.meeting-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#fff8ee;
+  border:1px solid #f3c58d;
+  border-radius:18px;
+  padding:11px 12px;
+  margin-top:12px;
+  color:#7a4b16;
+  font-size:12.5px;
+  font-weight:800;
+}
+.request-mini{
+  width:100%;
+  border:none;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  color:#fff;
+  border-radius:14px;
+  padding:10px 12px;
+  margin-top:12px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+}
+.request-mini.orange{
+  background:var(--orange);
+}
+@media(max-width:390px){
+  .group-tiles{grid-template-columns:1fr}
+  .group-tile{min-height:160px}
+}
+
+
+.request-note{
+  background:#eef8fb;
+  border:1px solid #cde7ef;
+  color:#24566e;
+  border-radius:18px;
+  padding:12px 14px;
+  margin-top:12px;
+  font-size:13px;
+  line-height:1.8;
+}
+
+
+
+/* UPDATED first page to match requested video/screenshots */
+.video-welcome{
+  padding:0 16px 18px!important;
+  background:linear-gradient(180deg,#fbfeff 0%,#eef8fb 100%)!important;
+}
+.video-scroll{padding-bottom:18px;}
+.video-illustration{
+  height:172px;
+  border-radius:0 0 34px 34px;
+  background:linear-gradient(180deg,#fff 0%,#f7fbfd 100%);
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 12px 26px rgba(31,91,120,.06);
+  margin:-18px -16px 18px;
+}
+.video-illustration:before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 20%,rgba(47,138,162,.14),transparent 30%),radial-gradient(circle at 82% 26%,rgba(242,154,50,.14),transparent 25%);
+}
+.therapy-art{position:absolute;left:28px;right:28px;bottom:20px;height:118px;border-radius:28px;background:#fff;box-shadow:0 16px 38px rgba(31,91,120,.10);overflow:hidden;border:1px solid #e4eef3}
+.therapy-art .video-call{position:absolute;left:18px;top:17px;width:125px;height:62px;border-radius:15px;background:linear-gradient(135deg,#dff5f8,#fff4e8);border:1px solid #dce8ee}
+.therapy-art .video-call:before{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#2f8aa2;left:14px;top:10px;box-shadow:52px 6px 0 #f29a32}
+.therapy-art .desk{position:absolute;left:18px;right:18px;bottom:20px;height:10px;border-radius:999px;background:#f4b36b}
+.therapy-art .person{position:absolute;right:42px;bottom:25px;width:58px;height:75px;border-radius:28px 28px 12px 12px;background:#2f8aa2}
+.therapy-art .person:before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#f6b17e;top:-22px;right:10px;box-shadow:0 -7px 0 2px #173247}
+.therapy-art .plant{position:absolute;left:155px;bottom:29px;width:26px;height:36px;background:#39b981;clip-path:polygon(50% 0,62% 35%,100% 15%,72% 50%,100% 64%,60% 62%,50% 100%,40% 62%,0 64%,28% 50%,0 15%,38% 35%)}
+.video-title-block{text-align:right;margin-top:8px}
+.video-title-block h2{font-size:22px;color:#173247;margin-bottom:8px}
+.video-title-block p{font-size:14px;line-height:1.85;color:#7c8790;text-align:center}
+.video-benefits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:18px}
+.benefit-card{background:#fff;border:1px solid #edf2f5;border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 8px 20px rgba(31,91,120,.06);min-height:118px}
+.benefit-icon{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;margin:0 auto 10px;background:#e8f7fb;color:#14a0b8;font-weight:900;font-size:20px}
+.benefit-card:nth-child(2) .benefit-icon{background:#fff4e8;color:#f29a32}
+.benefit-card h4{font-size:13px;color:#173247;margin-bottom:5px}
+.benefit-card p{font-size:10.5px;line-height:1.55;color:#798692}
+.price-heading{text-align:right;margin:22px 0 12px}
+.price-heading h2{font-size:21px;color:#173247;margin-bottom:6px}.price-heading p{font-size:13px;color:#7c8790}
+.price-card{background:#fff;border:1px solid #e8eef2;border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 10px 24px rgba(31,91,120,.07);position:relative;overflow:hidden}
+.price-card.featured{border:2px solid #19abc4;box-shadow:0 16px 35px rgba(20,160,184,.13)}
+.price-chip{position:absolute;top:12px;left:14px;background:#f4f7f9;color:#7c8790;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}.price-card.featured .price-chip{background:#14a0b8;color:#fff}
+.price-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.price{font-size:26px;font-weight:900;color:#14a0b8;white-space:nowrap}.price small{font-size:13px;color:#8b98a1}.price-name{font-size:16px;color:#173247;font-weight:900;margin-top:26px}.feature-list{display:grid;gap:9px;margin-top:12px}.feature-line{display:flex;align-items:center;gap:8px;color:#6f7b85;font-size:13px}.feature-line:before{content:"✓";width:18px;height:18px;border-radius:50%;background:#10b981;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}.welcome-buttons{margin-top:18px}.welcome-buttons .btn.primary{background:#08aeea;box-shadow:0 12px 24px rgba(8,174,234,.22)}.welcome-buttons .btn.secondary{border:2px solid #21b8be;color:#237383;background:#fff}.specialist-link{display:block;text-align:center;color:#2f8aa2;font-weight:800;font-size:13px;margin-top:12px}.float-chat{position:sticky;bottom:12px;margin-right:auto;width:58px;height:58px;border-radius:50%;background:#05aee3;color:#fff;border:0;display:grid;place-items:center;font-size:27px;box-shadow:0 16px 30px rgba(8,174,234,.28);z-index:5}
+
+
+/* Blue tap/ripple effect added */
+.tap-ripple-target{
+  position:relative !important;
+  overflow:hidden !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-ripple-target::after{
+  content:"";
+  position:absolute;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  left:var(--tap-x,50%);
+  top:var(--tap-y,50%);
+  transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle, rgba(0,180,255,.60) 0%, rgba(0,180,255,.34) 34%, rgba(0,180,255,.10) 62%, transparent 72%);
+  box-shadow:0 0 24px rgba(0,180,255,.55), 0 0 42px rgba(0,180,255,.22);
+  pointer-events:none;
+  opacity:0;
+}
+.tap-ripple-target.tap-rippling::after{
+  animation:blueTapRipple .62s ease-out;
+}
+.tap-ripple-target.tap-glow{
+  box-shadow:0 0 0 2px rgba(0,180,255,.20), 0 12px 30px rgba(0,180,255,.18), 0 10px 26px rgba(31,91,120,.06) !important;
+}
+@keyframes blueTapRipple{
+  0%{transform:translate(-50%,-50%) scale(.25); opacity:.95}
+  58%{opacity:.55}
+  100%{transform:translate(-50%,-50%) scale(18); opacity:0}
+}
+
+
+/* Logo added only inside the existing top picture box */
+.raha-logo-only{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  direction:rtl;
+  background:linear-gradient(135deg,#ffffff 0%,#f7fdff 100%);
+}
+.raha-symbol{
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  border:5px solid #2f8aa2;
+  position:relative;
+  background:linear-gradient(135deg,#e9fbff,#ffffff);
+  box-shadow:0 10px 22px rgba(47,138,162,.14);
+  flex:none;
+}
+.raha-heart{
+  position:absolute;
+  top:13px;
+  right:22px;
+  font-size:30px;
+  color:#2f8aa2;
+  line-height:1;
+  font-weight:800;
+}
+.raha-leaf{
+  position:absolute;
+  width:28px;
+  height:36px;
+  background:linear-gradient(135deg,#61c9a8,#2fb889);
+  border-radius:100% 0 100% 0;
+  transform:rotate(-38deg);
+  left:13px;
+  bottom:9px;
+}
+.raha-hand{
+  position:absolute;
+  width:76px;
+  height:24px;
+  border-bottom:8px solid #f0b45f;
+  border-radius:0 0 70px 70px;
+  bottom:-3px;
+  left:-5px;
+}
+.raha-text-logo{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+.raha-text-logo strong{
+  font-size:46px;
+  line-height:1;
+  font-weight:900;
+  color:#2f8aa2;
+  letter-spacing:-1px;
+}
+.raha-text-logo small{
+  color:#e1963b;
+  font-weight:800;
+  font-size:12px;
+  margin-top:6px;
+  white-space:nowrap;
+}
+
+
+/* Strong blue edge glow for every tap/clickable element */
+.edge-glow-target{
+  position:relative !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.edge-glow-target.edge-glowing{
+  box-shadow:
+    0 0 0 3px rgba(0,180,255,.55),
+    0 0 18px rgba(0,180,255,.65),
+    0 0 34px rgba(0,180,255,.35),
+    0 12px 28px rgba(0,180,255,.18) !important;
+  border-color:rgba(0,180,255,.75) !important;
+  transition:box-shadow .14s ease, border-color .14s ease, transform .14s ease !important;
+}
+.edge-glow-target.edge-glowing::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  border:2px solid rgba(0,200,255,.85);
+  box-shadow:inset 0 0 12px rgba(0,200,255,.25);
+  animation:edgePulse .45s ease-out;
+}
+@keyframes edgePulse{
+  0%{opacity:0; transform:scale(.98)}
+  35%{opacity:1; transform:scale(1)}
+  100%{opacity:0; transform:scale(1.025)}
+}
+
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="status"><span>9:41</span><span>5G 100%</span></div>
+
+<section class="screen active video-welcome" id="welcome">
+  <div class="video-scroll">
+    <div class="video-illustration">
+      <div class="therapy-art">
+        <div class="raha-logo-only">
+          <div class="raha-symbol">
+            <span class="raha-heart">♡</span>
+            <span class="raha-leaf"></span>
+            <span class="raha-hand"></span>
+          </div>
+          <div class="raha-text-logo">
+            <strong>راحة</strong>
+            <small>راحتك تبدأ بخطوة</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-title-block">
+      <h2>من نحن؟</h2>
+      <p>تطبيق "راحة" يقدم حلولاً علاجية ذكية ومبتكرة في مجالات الصحة النفسية، تقويم النطق، التوجيه الأسري، والتنمية النفسية للأطفال والبالغين بخصوصية وسرية تامة على أيدي نخبة من الكفاءات الوطنية الجزائرية.</p>
+    </div>
+
+    <div class="video-benefits">
+      <div class="benefit-card">
+        <div class="benefit-icon">⌁</div>
+        <h4>جلسات مرنة</h4>
+        <p>جلسات عن بعد أو حضورية تناسب ظروفك.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">⚑</div>
+        <h4>كفاءة عالية</h4>
+        <p>أخصائيون معتمدون وخبرة مهنية موثوقة.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">♡</div>
+        <h4>أمان كامل</h4>
+        <p>خدمات بسرية تامة لحماية خصوصيتك.</p>
+      </div>
+    </div>
+
+    <div class="price-heading">
+      <h2>خطط الأسعار المرنة</h2>
+      <p>اختر الخطة المناسبة لاحتياجاتك العلاجية مع أسعار مدروسة تناسب الجميع.</p>
+    </div>
+
+    <div class="price-card">
+      <span class="price-chip">الأساسية</span>
+      <div class="price-row">
+        <div>
+          <div class="price">0 دج <small>/ للبدء</small></div>
+          <div class="price-name">الباقة التوعوية</div>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-line">تصفح دليل الأخصائيين الشامل</div>
+        <div class="feature-line">الوصول للمقالات الطبية والتمارين الأساسية</div>
+        <div class="feature-line">مجموعات الدعم المجتمعية المفتوحة</div>
+      </div>
+    </div>
+
+    <div class="price-card featured">
+      <span class="price-chip">الأكثر طلباً</span>
+      <div class="price-row">
+        <div>
+          <div class="price">+1500 دج <small>/ الجلسة</small></div>
+          <div class="price-name">الاستشارة المباشرة</div>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-line">جلسة فيديو مباشرة لمدة 45 دقيقة</div>
+        <div class="feature-line">خطة تمارين علاجية مخصصة لاحتياجك</div>
+        <div class="feature-line">تواصل مباشر بالرسائل مع الأخصائي</div>
+      </div>
+    </div>
+
+    <div class="price-card">
+      <span class="price-chip">العائلية</span>
+      <div class="price-row">
+        <div>
+          <div class="price">6500 دج <small>/ شهرياً</small></div>
+          <div class="price-name">الاشتراك الشهري المتكامل</div>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-line">4 جلسات تفاعلية مباشرة شهرياً</div>
+        <div class="feature-line">تتبع ذكي ومتواصل لتقدم الأطفال</div>
+        <div class="feature-line">تقارير أداء ومراجعة أسبوعية شاملة</div>
+      </div>
+    </div>
+
+    <div class="welcome-buttons">
+      <button class="btn primary" onclick="go('roles')">إنشاء حساب جديد</button>
+      <button class="btn secondary" onclick="go('login')">تسجيل الدخول</button>
+      <a class="specialist-link" onclick="go('specialistRegister')">انضم إلينا كأخصائي معتمد</a>
+    </div>
+    <button class="float-chat" onclick="go('messages')">☏</button>
+  </div>
+</section>
+
+<section class="screen" id="roles"><div class="topbar"><button class="back" onclick="go('welcome')">›</button><h2>اختيار نوع الحساب</h2><div class="ghost"></div></div><p>اختر الدور المناسب، لأن التطبيق ليس عرّافاً رغم كل التسويق البشري المبهر.</p><div class="grid2" style="margin-top:14px"><div class="role" onclick="go('beneficiaryRegister')"><div class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.7A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="2"/></svg></div><h4>مستفيد / ولي أمر</h4><p>حجز جلسات، متابعة، تمارين، ومراسلة الأخصائي.</p></div><div class="role" onclick="go('specialistRegister')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none"><path d="M12 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4>أخصائي</h4><p>إدارة المواعيد، الملفات، الجلسات، والمحتوى.</p></div><div class="role" onclick="go('studentHome')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" ><path d="M3 8l9-4 9 4-9 4-9-4Z M7 10v5c2.5 2 7.5 2 10 0v-5 M19 9v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>طالب</h4><p>فرص تدريبية، أماكن العيادات، وتواصل مباشر.</p></div><div class="role" onclick="go('adminHome')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" ><path d="M4 20h16 M6 20V8l6-4 6 4v12 M9 20v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>إدارة</h4><p>إدارة المستخدمين، التحقق، التقارير، والإعلانات.</p></div></div></section>
+
+<section class="screen" id="login"><div class="topbar"><button class="back" onclick="go('welcome')">›</button><h2>تسجيل الدخول</h2><div class="ghost"></div></div><div class="card"><label>نوع الحساب</label><select id="loginRole"><option value="beneficiaryHome">مستفيد / ولي أمر</option><option value="specialistHome">أخصائي</option><option value="studentHome">طالب</option><option value="adminHome">إدارة</option></select><label>البريد الإلكتروني أو رقم الهاتف</label><input placeholder="example@mail.com"><label>كلمة المرور</label><input type="password" placeholder="••••••••"><button class="btn teal" onclick="go(document.getElementById('loginRole').value)">دخول</button></div></section>
+
+<section class="screen" id="beneficiaryRegister"><div class="topbar"><button class="back" onclick="go('roles')">›</button><h2>إنشاء حساب مستفيد</h2><div class="ghost"></div></div><div class="card"><label>الاسم الكامل</label><input placeholder="أدخل الاسم"><label>الفئة</label><select><option>مستفيد مباشر</option><option>ولي أمر</option><option>أسرة</option></select><label>الولاية</label><input placeholder="مثال: سطيف"><label>نوع الدعم المطلوب</label><select><option>استشارة نفسية</option><option>أرطوفونيا</option><option>دعم للأطفال</option><option>متابعة أسرية</option></select><label>طريقة الجلسة المفضلة</label><select><option>حضورية</option><option>فيديو</option><option>لا يهم</option></select><button class="btn primary" onclick="go('beneficiaryHome')">إنشاء الحساب</button></div></section>
+
+<section class="screen" id="specialistRegister"><div class="topbar"><button class="back" onclick="go('roles')">›</button><h2>حساب الأخصائي</h2><div class="ghost"></div></div><div class="card"><label>الاسم الكامل</label><input placeholder="أدخل الاسم"><label>التخصص</label><select><option>أخصائي نفسي</option><option>أرطوفوني</option><option>علاج وظيفي</option><option>مرافقة أسرية</option></select><label>الشهادات والخبرة</label><textarea placeholder="اكتب الخبرة والشهادات"></textarea><label>نوع الخدمة</label><select><option>حضورية وفيديو</option><option>حضورية فقط</option><option>فيديو فقط</option></select><button class="btn primary" onclick="go('specialistHome')">إرسال للتحقق</button></div></section>
+
+
+<section class="screen" id="beneficiaryHome">
+  <div class="hero">
+    <h2>مرحباً، سارة</h2>
+    <p>تابعي مواعيدك، تمارينك، محتواك التوعوي، وتواصلك مع الأخصائي من مكان واحد.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>02</b><span>مواعيد</span></div>
+    <div class="stat"><b>74%</b><span>تقدم</span></div>
+    <div class="stat"><b>05</b><span>تمارين</span></div>
+  </div>
+
+  <div class="section"><h3>الخدمات الرئيسية</h3><span class="badge">متابعة شاملة</span></div>
+
+  <div class="grid2 beneficiary-grid">
+    <div class="feature" onclick="go('booking')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 4v3 M17 4v3 M4 9h16 M5 6h14v14H5V6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>حجز موعد</h4>
+      <p>اختر أخصائياً ووقت الجلسة.</p>
+    </div>
+
+    <div class="feature" onclick="go('directory')" role="button" tabindex="0">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>دليل الأخصائيين</h4>
+      <p>تصفية حسب التخصص والولاية.</p>
+    </div>
+
+    <div class="feature" onclick="go('exercises')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 4h12v16H6V4Z M9 8h6 M9 12h6 M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>تمارين منزلية</h4>
+      <p>PDF، فيديو، وتسجيلات صوتية.</p>
+    </div>
+
+    <div class="feature" onclick="go('progress')" role="button" tabindex="0">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 19V5 M4 19h16 M8 16v-5 M12 16V8 M16 16v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>تتبع التقدم</h4>
+      <p>ملاحظات يومية وتقارير.</p>
+    </div>
+
+    <div class="feature support-card" onclick="go('beneficiaryDisorderGroups')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 20c.7-3 2.2-5 4.5-5s3.8 2 4.5 5 M11 20c.8-3 2.4-5 5-5s4.2 2 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>مجموعات الدعم</h4>
+      <p>مجموعات حسب الحالة يتفاعل فيها الأخصائيون والمستفيدون.</p>
+      <span class="enter-chip">اضغط للدخول</span>
+    </div>
+  </div>
+
+  <div class="section"><h3>آخر تحديث</h3></div>
+  <div class="list">
+    <div class="row">
+      <div class="row-left"><div class="avatar">ن</div><div><h4>تمرين تنفس جديد</h4><p>من الأخصائية نادية، مدته 5 دقائق.</p></div></div>
+      <span class="badge">جديد</span>
+    </div>
+    <div class="row">
+      <div class="row-left"><div class="avatar">م</div><div><h4>موعد قادم</h4><p>الأحد 16:00 — جلسة فيديو.</p></div></div>
+      <span class="green">مؤكد</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tabs-row">
+      <button class="tab active" onclick="go('beneficiaryHome')">الرئيسية</button>
+      <button class="tab" onclick="go('directory')">الأخصائيون</button>
+      <button class="tab" onclick="go('file')">ملفي</button>
+      <button class="tab" onclick="go('community')">الدعم</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="screen" id="directory"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>دليل الأخصائيين</h2><div class="ghost"></div></div><div class="card"><label>التخصص</label><select><option>كل التخصصات</option><option>أخصائي نفسي</option><option>أرطوفوني</option><option>علاج وظيفي</option></select><label>الولاية</label><select><option>كل الولايات</option><option>سطيف</option><option>الجزائر</option><option>وهران</option></select></div><div class="section"><h3>نتائج مقترحة</h3><span class="badge">موثقون</span></div><div class="list"><div class="specialist" onclick="go('specialistDetail')"><div class="row-left"><div class="avatar">ن</div><div><h4>د. نادية فاضل</h4><p>أخصائية نفسية — 8 سنوات خبرة — تقييمات 4.8</p></div></div></div><div class="specialist" onclick="go('specialistDetail')"><div class="row-left"><div class="avatar">م</div><div><h4>د. مراد قاسمي</h4><p>أرطوفوني — أطفال ومراهقون — فيديو وحضوري</p></div></div></div></div></section>
+
+<section class="screen" id="specialistDetail"><div class="topbar"><button class="back" onclick="go('directory')">›</button><h2>ملف الأخصائي</h2><div class="ghost"></div></div><div class="card"><div class="row-left"><div class="avatar">ن</div><div><h3>د. نادية فاضل</h3><p>أخصائية نفسية — شهادات موثقة — 4.8 تقييم</p></div></div><div class="notice">يمكنك حجز جلسة حضورية أو عن بعد، مع ملف متابعة إلكتروني يحفظ الملاحظات والتمارين.</div><button class="btn primary" onclick="go('booking')">حجز جلسة</button><button class="btn secondary" onclick="go('messages')">مراسلة</button></div></section>
+
+
+<section class="screen" id="booking">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>حجز موعد</h2><div class="ghost"></div></div>
+  <div class="card">
+    <label>الأخصائي</label>
+    <select><option>د. نادية فاضل</option><option>د. مراد قاسمي</option></select>
+    <label>نوع الجلسة</label>
+    <select><option>استشارة فيديو — 4000 دج</option><option>استشارة حضورية — 4500 دج</option></select>
+    <label>التاريخ</label>
+    <input type="date">
+    <label>الوقت</label>
+    <select><option>10:00</option><option>14:30</option><option>16:00</option></select>
+    <label>سبب الموعد</label>
+    <textarea placeholder="اكتب السبب باختصار"></textarea>
+  </div>
+  <div class="payment-header">
+    <div class="section" style="margin:0 0 8px"><h3>ملخص الحجز</h3><span class="badge">الدفع قبل تثبيت الموعد</span></div>
+    <div class="kv"><span>نوع الجلسة</span><strong>استشارة فيديو</strong></div>
+    <div class="kv"><span>الأخصائي</span><strong>د. نادية فاضل</strong></div>
+    <div class="kv"><span>المبلغ المطلوب</span><strong style="color:var(--teal)">4000 دج</strong></div>
+  </div>
+  <div class="money-note">بعد اختيار وسيلة الدفع، يتم إرسال العملية للمراجعة أو التحقق حسب الطريقة المختارة، ثم يتم تثبيت الموعد داخل التطبيق.</div>
+  <button class="btn primary" onclick="go('paymentMethods')">متابعة إلى الدفع</button>
+</section>
+
+
+
+<section class="screen" id="bookingDone">
+  <div class="pending-box">
+    <div class="pending-icon">⌛</div>
+    <h2>تم إرسال العملية</h2>
+    <p>سيتم التحقق من الدفع أولاً، وبعدها يتم تثبيت الموعد داخل التطبيق.</p>
+    <button class="btn primary" onclick="go('beneficiaryHome')">العودة للرئيسية</button>
+  </div>
+</section>
+
+
+<section class="screen" id="exercises"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>التمارين المنزلية</h2><div class="ghost"></div></div><div class="list"><div class="row"><div class="row-left"><div class="avatar">PDF</div><div><h4>تمرين إدارة القلق</h4><p>ملف PDF — 10 دقائق يومياً</p></div></div><span class="badge">مطلوب</span></div><div class="row"><div class="row-left"><div class="avatar">▶</div><div><h4>تمرين تنفس</h4><p>فيديو قصير — قبل النوم</p></div></div><span class="badge">جديد</span></div></div></section>
+
+<section class="screen" id="progress"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>تتبع التقدم</h2><div class="ghost"></div></div><div class="card"><h3>هذا الأسبوع</h3><p>المواظبة على التمارين</p><div class="progress"><div class="bar" style="width:74%"></div></div><p style="margin-top:12px">تحسن المزاج</p><div class="progress"><div class="bar" style="width:61%"></div></div><p style="margin-top:12px">الالتزام بالمواعيد</p><div class="progress"><div class="bar" style="width:90%"></div></div></div><div class="card"><h3>ملاحظة الأخصائي</h3><p>تقدم جيد، مع ضرورة الاستمرار في تمرين التنفس وتسجيل الملاحظات اليومية.</p></div></section>
+
+<section class="screen" id="file"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>ملفي الإلكتروني</h2><div class="ghost"></div></div><div class="hero"><h2>ملف متابعة شامل</h2><p>يحفظ التقارير، مواعيد الجلسات، الملاحظات، والتمارين بطريقة آمنة.</p><div class="hero-list"><div class="hero-item"><span>تقارير طبية مفصلة</span><span>✓</span></div><div class="hero-item"><span>متابعة المواعيد</span><span>✓</span></div><div class="hero-item"><span>ملاحظات الجلسات</span><span>✓</span></div></div></div></section>
+
+<section class="screen" id="community"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>الدعم المجتمعي</h2><div class="ghost"></div></div><div class="card"><h3>مجموعات دعم مغلقة</h3><p>مجموعات بإشراف أخصائيين، مخصصة للأسر وأولياء الأمور، مع احترام الخصوصية.</p><button class="btn primary">طلب الانضمام</button></div><div class="soft"><h3>محتوى توعوي محلي</h3><p>مقالات وفيديوهات باللهجة الجزائرية والعربية تناسب الثقافة المحلية.</p></div></section>
+
+<section class="screen" id="messages"><div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>الرسائل</h2><div class="ghost"></div></div><div class="list"><div class="row"><div><h4>د. نادية فاضل</h4><p>لا تنسي تمرين التنفس قبل النوم.</p></div><span class="badge">اليوم</span></div></div><div class="card"><label>رسالة جديدة</label><textarea placeholder="اكتب رسالتك"></textarea><button class="btn primary">إرسال</button></div></section>
+
+
+<section class="screen" id="specialistHome">
+  <div class="hero"><h2>لوحة الأخصائي</h2><p>إدارة المواعيد، ملفات المرضى، المتابعة، التمارين، والمحتوى التوعوي.</p></div>
+  <div class="stats"><div class="stat"><b>12</b><span>مواعيد</span></div><div class="stat"><b>32</b><span>ملفات</span></div><div class="stat"><b>07</b><span>رسائل</span></div></div>
+  <div class="section"><h3>إدارة العمل</h3></div>
+  <div class="grid2">
+    <div class="feature" onclick="go('specialistAppointments')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 7V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5h12a2 2 0 0 1 2 2v12H4V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>المواعيد</h4><p>قبول، تأجيل، أو بدء جلسة فيديو.</p></div>
+    <div class="feature" onclick="go('specialistPatients')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21c1.5-4 4.1-6 8-6s6.5 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>ملفات المرضى</h4><p>تقارير وملاحظات وتمارين.</p></div>
+    <div class="feature" onclick="go('publishContent')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5V4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>نشر محتوى</h4><p>مقال، فيديو، أو تمرين منزلي.</p></div>
+    <div class="feature" onclick="go('studentRequests')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 12v4c3 2 7 2 10 0v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>فرص الطلبة</h4><p>إدارة طلبات التدريب.</p></div>
+    <div class="feature" onclick="go('specialistSubscriptions')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.2 1 6.1L12 16.8 6.6 19.7l1-6.1-4.4-4.2 6.1-.9L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>الاشتراكات</h4><p>خطط مدفوعة لرفع الظهور في البحث.</p></div>
+    <div class="feature" onclick="go('specialistPayouts')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18v10H3V7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>المدفوعات</h4><p>عرض ما تم استلامه من جلساتك.</p></div>
+    
+    <div class="feature" onclick="go('specialistProfessionalGroups')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 18h12 M7 10h10 M8 6h8 M5 22h14a2 2 0 0 0 2-2V8l-5-5H5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>مجتمع الأخصائيين</h4>
+      <p>مجموعات مهنية لتبادل الأفكار والخبرات واللقاءات الجماعية.</p>
+    </div>
+  </div>
+  <div class="tabs"><div class="tabs-row">
+    <button class="tab active" onclick="go('specialistHome')">الرئيسية</button>
+    <button class="tab" onclick="go('specialistAppointments')">المواعيد</button>
+    <button class="tab" onclick="go('specialistPatients')">المرضى</button>
+    <button class="tab" onclick="go('publishContent')">المحتوى</button>
+  </div></div>
+</section>
+
+
+<section class="screen" id="specialistAppointments"><div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>المواعيد</h2><div class="ghost"></div></div><div class="list"><div class="row"><div><h4>سارة محمدي</h4><p>اليوم 16:00 — فيديو</p></div><span class="green">مؤكد</span></div><div class="row"><div><h4>أمينة قادري</h4><p>غداً 10:00 — حضوري</p></div><span class="badge">بانتظار</span></div></div></section>
+
+<section class="screen" id="specialistPatients"><div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>ملفات المرضى</h2><div class="ghost"></div></div><div class="list"><div class="row"><div class="row-left"><div class="avatar">س</div><div><h4>سارة محمدي</h4><p>متابعة قلق — تقدم 74%</p></div></div><span class="badge">نشط</span></div><div class="row"><div class="row-left"><div class="avatar">أ</div><div><h4>أمين بن علي</h4><p>جلسات نطق — تمرين جديد</p></div></div><span class="badge">نشط</span></div></div></section>
+
+<section class="screen" id="publishContent"><div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>نشر محتوى</h2><div class="ghost"></div></div><div class="card"><label>نوع المحتوى</label><select><option>تمرين منزلي</option><option>مقال توعوي</option><option>فيديو قصير</option></select><label>العنوان</label><input placeholder="مثال: تمرين تنفس بسيط"><label>الوصف</label><textarea placeholder="اكتب الوصف"></textarea><label>ملف مرفق</label><input type="file"><button class="btn primary">نشر</button></div></section>
+
+<section class="screen" id="studentRequests"><div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>طلبات الطلبة</h2><div class="ghost"></div></div><div class="list"><div class="row"><div><h4>طالب صحة نفسية</h4><p>طلب تدريب ميداني لمدة شهر.</p></div><span class="badge">جديد</span></div><div class="row"><div><h4>طالبة أرطوفونيا</h4><p>طلب حضور جلسات تطبيقية.</p></div><span class="badge">مراجعة</span></div></div></section>
+
+
+
+<section class="screen" id="studentHome">
+  <div class="hero">
+    <h2>حلولنا للطلبة</h2>
+    <p>فرص تدريبية لطلاب الصحة النفسية والعلاج النطقي، مع ربط مباشر بالأخصائيين والعيادات.</p>
+  </div>
+
+  <div class="grid2 student-actions" style="margin-top:14px">
+    <div class="feature student-tap" onclick="go('studentTraining')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 8l9-4 9 4-9 4-9-4Z M7 12v4c3 2 7 2 10 0v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>فرص تدريبية</h4>
+      <p>فرص مقدمة من أخصائيين وعيادات.</p>
+      <span class="enter-chip">اضغط للدخول</span>
+    </div>
+
+    <div class="feature student-tap" onclick="go('studentClinics')" role="button" tabindex="0">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 20h16 M6 20V9l6-5 6 5v11 M10 13h4 M12 11v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>أماكن العيادات</h4>
+      <p>عيادات ومراكز في سطيف ووهران.</p>
+      <span class="enter-chip">اضغط للدخول</span>
+    </div>
+
+    <div class="feature student-tap" onclick="go('studentCompanyMessage')" role="button" tabindex="0">
+      <div class="icon orange">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 5h14v10H8l-4 4V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>تواصل مباشر</h4>
+      <p>إرسال رسالة مباشرة للشركة.</p>
+      <span class="enter-chip">اضغط للدخول</span>
+    </div>
+
+    <div class="feature student-tap" onclick="go('studentExchange')" role="button" tabindex="0">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M3 21c.8-3 2.6-5 5-5 M21 21c-.8-3-2.6-5-5-5 M8 21c.8-2.8 2.1-4 4-4s3.2 1.2 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h4>تبادل الخبرات</h4>
+      <p>مجموعات تعلم ومتابعة بين الطلبة.</p>
+      <span class="enter-chip">اضغط للدخول</span>
+    </div>
+</div>
+</section>
+
+
+
+<!-- Added student feature pages: only these screens were added/connected -->
+<section class="screen" id="studentTraining">
+  <div class="topbar"><button class="back" onclick="go('studentHome')">›</button><h2>فرص تدريبية</h2><div class="ghost"></div></div>
+  <div class="hero"><h2>فرص تدريبية للطلبة</h2><p>قائمة فرص تدريب مقدمة من أخصائيين وعيادات لطلاب الصحة النفسية، الأرطوفونيا، والعلاج النطقي.</p></div>
+  <div class="section"><h3>فرص متاحة</h3><span class="badge">10 فرص</span></div>
+  <div class="list">
+    <div class="row"><div class="row-left"><div class="avatar">ن</div><div><h4>تربص في عيادة نفسية — سطيف</h4><p>إشراف: د. نادية فاضل — شهر واحد — ملاحظة جلسات وتطبيق عملي.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">أ</div><div><h4>تدريب أرطوفونيا للأطفال — سطيف</h4><p>مركز النور — حصص نطق للأطفال ومتابعة تمارين منزلية.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ش</div><div><h4>تربص علاج نطقي — وهران</h4><p>عيادة الشفاء — مقابلات أولية وتقييمات تحت إشراف مختص.</p></div></div><span class="badge">جديد</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">م</div><div><h4>مرافقة أسرية — وهران</h4><p>مركز الأمل — تدريب على التواصل مع الأولياء وحفظ الخصوصية.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ق</div><div><h4>تدريب تقييم نفسي أولي — الجزائر</h4><p>عيادة قرطبة — تعلم خطوات المقابلة الأولى وكتابة الملاحظات.</p></div></div><span class="badge">محدود</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ب</div><div><h4>تربص أطفال ومراهقين — باتنة</h4><p>مركز بسمة — متابعة حالات قلق مدرسي وصعوبات تواصل.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ج</div><div><h4>مساعدة في جلسات جماعية — قسنطينة</h4><p>د. جمال حريزي — تنظيم جلسات دعم وملاحظة ديناميكية المجموعة.</p></div></div><span class="badge">جديد</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ر</div><div><h4>تدريب أرطوفونيا — بجاية</h4><p>مركز الرحمة — حالات تأخر نطق وتمارين منزلية للأطفال.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">س</div><div><h4>تربص في عيادة نفسية — عنابة</h4><p>عيادة السكينة — متابعة ملفات وحضور جلسات تقييم تحت إشراف.</p></div></div><span class="badge">متاح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ط</div><div><h4>تدريب علاج نطقي — تلمسان</h4><p>مركز الطفل — تطبيق تمارين نطق ومتابعة تطور أسبوعي.</p></div></div><span class="badge">متاح</span></div>
+  </div>
+  <button class="btn primary" onclick="go('studentTrainingApply')">طلب فرصة تدريب</button>
+</section>
+
+<section class="screen" id="studentTrainingApply">
+  <div class="topbar"><button class="back" onclick="go('studentTraining')">›</button><h2>طلب فرصة تدريب</h2><div class="ghost"></div></div>
+  <div class="card"><label>الفرصة المطلوبة</label><select><option>تربص في عيادة نفسية — سطيف</option><option>تدريب أرطوفونيا للأطفال — سطيف</option><option>تربص علاج نطقي — وهران</option></select><label>اسم الطالب</label><input placeholder="اكتب اسمك الكامل"><label>التخصص</label><input placeholder="مثال: علم النفس / أرطوفونيا"><label>رسالة قصيرة</label><textarea placeholder="اكتب لماذا تريد هذه الفرصة"></textarea><button class="btn primary" onclick="go('studentRequestSent')">إرسال الطلب</button></div>
+</section>
+
+<section class="screen" id="studentClinics">
+  <div class="topbar"><button class="back" onclick="go('studentHome')">›</button><h2>أماكن العيادات</h2><div class="ghost"></div></div>
+  <div class="hero"><h2>عيادات ومراكز مقترحة</h2><p>قائمة أماكن يمكن للطلبة التعرف عليها أو طلب تدريب فيها حسب الولاية والتخصص.</p></div>
+  <div class="card"><label>اختر الولاية</label><select><option>سطيف</option><option>وهران</option><option>الجزائر</option><option>قسنطينة</option><option>باتنة</option></select><label>نوع المركز</label><select><option>كل الأنواع</option><option>عيادة نفسية</option><option>أرطوفونيا</option><option>مركز علاج نطقي</option><option>مركز أطفال</option></select></div>
+  <div class="section"><h3>النتائج</h3><span class="badge">مقترحة</span></div>
+  <div class="list">
+    <div class="row"><div class="row-left"><div class="avatar">س</div><div><h4>عيادة الهدوء النفسية — سطيف</h4><p>حي الهضاب، سطيف — أخصائيون نفسيون، تدريب ملاحظة جلسات.</p></div></div><span class="green">مفتوح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ن</div><div><h4>مركز النور للأرطوفونيا — سطيف</h4><p>وسط المدينة — حالات أطفال، نطق، وتمارين منزلية.</p></div></div><span class="green">مفتوح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">و</div><div><h4>عيادة الشفاء للعلاج النطقي — وهران</h4><p>السانية، وهران — تقييمات أولية وتدريب تحت إشراف.</p></div></div><span class="badge">مواعيد</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">أ</div><div><h4>مركز الأمل للدعم الأسري — وهران</h4><p>بير الجير — مرافقة أسرية وورشات جماعية.</p></div></div><span class="green">مفتوح</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ج</div><div><h4>عيادة قرطبة النفسية — الجزائر</h4><p>حيدرة، الجزائر — تقييم نفسي ومتابعة فردية.</p></div></div><span class="badge">موثق</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ق</div><div><h4>مركز تواصل — قسنطينة</h4><p>الخروب — دعم أطفال ومراهقين، جلسات نطق وتواصل.</p></div></div><span class="green">مفتوح</span></div>
+  </div>
+</section>
+
+<section class="screen" id="studentCompanyMessage">
+  <div class="topbar"><button class="back" onclick="go('studentHome')">›</button><h2>تواصل مباشر</h2><div class="ghost"></div></div>
+  <div class="hero"><h2>رسالة مباشرة إلى الشركة</h2><p>هذه الرسالة تصل إلى إدارة المنصة، وليس إلى الأخصائي مباشرة. سنعود إليك في أقرب وقت.</p></div>
+  <div class="card"><label>نوع الطلب</label><select><option>استفسار عن فرصة تدريب</option><option>مشكلة في الحساب</option><option>اقتراح شراكة</option><option>طلب مساعدة</option></select><label>الموضوع</label><input placeholder="اكتب عنوان الرسالة"><label>الرسالة</label><textarea placeholder="اكتب رسالتك هنا"></textarea><button class="btn primary" onclick="go('studentMessageSent')">إرسال للشركة</button></div>
+</section>
+
+<section class="screen" id="studentMessageSent">
+  <div class="success"><div class="check"></div><h2>تم إرسال رسالتك</h2><p>وصلت رسالتك إلى إدارة التطبيق. سنعود إليك بعد قليل عبر إشعار داخل التطبيق.</p><button class="btn primary" onclick="go('studentHome')">العودة للطلبة</button></div>
+</section>
+
+<section class="screen" id="studentExchange">
+  <div class="topbar"><button class="back" onclick="go('studentHome')">›</button><h2>تبادل الخبرات</h2><div class="ghost"></div></div>
+  <div class="hero"><h2>مجتمع الطلبة</h2><p>مساحة مهنية لتبادل الدروس، التجارب التدريبية، الأسئلة، والموارد بين الطلبة مع إشراف مختصين.</p></div>
+  <div class="section"><h3>المجموعات النشطة</h3><span class="badge">4 مجموعات</span></div>
+  <div class="list">
+    <div class="row"><div class="row-left"><div class="avatar">ع</div><div><h4>طلاب علم النفس العيادي</h4><p>نقاش حول المقابلة الأولى، أخلاقيات المهنة، وكتابة الملاحظات.</p></div></div><span class="badge">128 عضو</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ن</div><div><h4>أرطوفونيا وتطبيقات نطق</h4><p>تبادل تمارين، ملفات تدريب، وتجارب مع حالات الأطفال.</p></div></div><span class="badge">94 عضو</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">ت</div><div><h4>تجارب التربص الميداني</h4><p>طلبة يشاركون نصائح حول أول يوم تدريب، التعامل مع المشرف، والملفات.</p></div></div><span class="badge">76 عضو</span></div>
+    <div class="row"><div class="row-left"><div class="avatar">م</div><div><h4>موارد ومراجع للطلبة</h4><p>كتب، مقالات، فيديوهات، ونماذج تقارير قابلة للمراجعة.</p></div></div><span class="badge">52 مورد</span></div>
+  </div>
+  <div class="card"><h3>منشور حديث</h3><p><b>ليلى:</b> كيف تكتبون ملاحظة جلسة أولى بدون تفاصيل حساسة؟</p><p><b>أمين:</b> الأفضل كتابة السلوك العام، الهدف، والملاحظة المهنية فقط.</p><textarea placeholder="اكتب مشاركة أو سؤالاً للطلبة"></textarea><button class="btn primary" onclick="go('studentRequestSent')">نشر المشاركة</button></div>
+</section>
+
+<section class="screen" id="studentRequestSent">
+  <div class="success"><div class="check"></div><h2>تم إرسال الطلب</h2><p>تم تسجيل طلبك بنجاح. سيظهر الرد داخل التطبيق بعد مراجعته.</p><button class="btn primary" onclick="go('studentHome')">العودة للطلبة</button></div>
+</section>
+
+
+
+
+<section class="screen" id="adminHome">
+  <div class="hero"><h2>لوحة الإدارة</h2><p>متابعة المستخدمين، الأخصائيين، التحقق من الحسابات، والإعلانات.</p></div>
+  <div class="stats"><div class="stat"><b>128</b><span>مستخدم</span></div><div class="stat"><b>24</b><span>أخصائي</span></div><div class="stat"><b>09</b><span>طلبات تحقق</span></div></div>
+  <div class="section"><h3>إدارة المنصة</h3></div>
+  <div class="grid2">
+    <div class="feature admin-card" onclick="go('verifySpecialists')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>التحقق من الأخصائيين</h4><p>مراجعة الشهادات والخبرة وطلبات الانضمام.</p></div>
+    <div class="feature admin-card" onclick="go('adminAnnouncements')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13h4l10 5V6L8 11H4v2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>الإعلانات</h4><p>نشر إعلان رسمي للمستخدمين والأخصائيين.</p></div>
+    <div class="feature admin-card" onclick="go('adminReports')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 16v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 16v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>التقارير</h4><p>إحصاءات حول الحجوزات والمتابعة.</p></div>
+    <div class="feature admin-card" onclick="go('adminComplaints')"><div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8.5-8 9-4.6-.5-8-4-8-9V7l8-4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>الشكاوى</h4><p>إدارة البلاغات وحماية المستخدمين.</p></div>
+    <div class="feature admin-card" onclick="go('adminPayments')"><div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18v10H3V7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>إشعارات الدفع</h4><p>متابعة المدفوعات وحصة المنصة تلقائياً.</p></div>
+  </div>
+</section>
+
+
+<section class="screen" id="verifySpecialists">
+  <div class="topbar"><button class="back" onclick="go('adminHome')">›</button><h2>طلبات التحقق من الأخصائيين</h2><div class="ghost"></div></div>
+  <p>هنا الإدارة تراجع الأخصائيين قبل قبولهم في المنصة. حتى الثقة تحتاج أوراقاً، طبعاً.</p>
+  <div class="section"><h3>طلبات جديدة</h3><span class="badge">09 طلبات</span></div>
+  <div class="list">
+    <div class="row" onclick="go('verifySpecialistDetail')">
+      <div class="row-left"><div class="avatar">ن</div><div><h4>نادية فاضل</h4><p>أخصائية نفسية — شهادة ماستر + 8 سنوات خبرة</p></div></div>
+      <span class="badge">جديد</span>
+    </div>
+    <div class="row">
+      <div class="row-left"><div class="avatar">م</div><div><h4>مراد قاسمي</h4><p>أرطوفوني — شهادة جامعية + عيادة خاصة</p></div></div>
+      <span class="badge">مراجعة</span>
+    </div>
+    <div class="row">
+      <div class="row-left"><div class="avatar">ه</div><div><h4>هبة سعدي</h4><p>مختصة علاج وظيفي — ملف ناقص</p></div></div>
+      <span class="status-red">ناقص</span>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="verifySpecialistDetail">
+  <div class="topbar"><button class="back" onclick="go('verifySpecialists')">›</button><h2>تفاصيل طلب التحقق</h2><div class="ghost"></div></div>
+  <div class="card">
+    <div class="row-left"><div class="avatar">ن</div><div><h3>نادية فاضل</h3><p>أخصائية نفسية — ولاية سطيف</p></div></div>
+    <div class="notice">الملف يحتوي على شهادة جامعية، خبرة مهنية، رقم هاتف، وبطاقة تعريف. الإدارة تقبل أو ترفض الطلب.</div>
+    <div class="section"><h3>الوثائق</h3><span class="badge">3 ملفات</span></div>
+    <div class="list">
+      <div class="row"><div><h4>شهادة ماستر علم النفس</h4><p>PDF مرفق</p></div><span class="green">صالح</span></div>
+      <div class="row"><div><h4>شهادة خبرة</h4><p>8 سنوات خبرة</p></div><span class="green">صالح</span></div>
+      <div class="row"><div><h4>بطاقة التعريف</h4><p>صورة مرفقة</p></div><span class="green">صالح</span></div>
+    </div>
+    <button class="btn primary" onclick="go('adminDone')">قبول الأخصائي</button>
+    <button class="btn secondary">رفض الطلب</button>
+  </div>
+</section>
+
+<section class="screen" id="adminAnnouncements">
+  <div class="topbar"><button class="back" onclick="go('adminHome')">›</button><h2>نشر إعلان</h2><div class="ghost"></div></div>
+  <div class="card">
+    <label>عنوان الإعلان</label>
+    <input placeholder="مثال: تحديث جديد في المنصة">
+    <label>الفئة المستهدفة</label>
+    <select><option>الجميع</option><option>المستفيدون</option><option>الأخصائيون</option><option>الطلبة</option></select>
+    <label>محتوى الإعلان</label>
+    <textarea placeholder="اكتب الإعلان هنا"></textarea>
+    <label>نوع الإعلان</label>
+    <select><option>تنبيه عام</option><option>محتوى توعوي</option><option>تحديث تقني</option><option>إعلان شراكة</option></select>
+    <button class="btn primary" onclick="go('adminDone')">نشر الإعلان</button>
+  </div>
+  <div class="section"><h3>إعلانات سابقة</h3></div>
+  <div class="list">
+    <div class="row"><div><h4>إطلاق ميزة الجلسات المرئية</h4><p>وصل إلى جميع المستخدمين</p></div><span class="badge">منشور</span></div>
+    <div class="row"><div><h4>محتوى توعوي حول القلق</h4><p>موجه للمستفيدين</p></div><span class="badge">منشور</span></div>
+  </div>
+</section>
+
+<section class="screen" id="adminReports">
+  <div class="topbar"><button class="back" onclick="go('adminHome')">›</button><h2>تقارير المنصة</h2><div class="ghost"></div></div>
+  <div class="stats">
+    <div class="stat"><b>64</b><span>حجز هذا الشهر</span></div>
+    <div class="stat"><b>18</b><span>جلسة فيديو</span></div>
+    <div class="stat"><b>92%</b><span>رضا المستخدمين</span></div>
+  </div>
+  <div class="card">
+    <h3>نسبة نشاط المنصة</h3>
+    <p>الحجوزات</p><div class="progress"><div class="bar" style="width:76%"></div></div>
+    <p style="margin-top:12px">التمارين المنزلية</p><div class="progress"><div class="bar" style="width:62%"></div></div>
+    <p style="margin-top:12px">المحتوى التوعوي</p><div class="progress"><div class="bar" style="width:84%"></div></div>
+  </div>
+</section>
+
+<section class="screen" id="adminComplaints">
+  <div class="topbar"><button class="back" onclick="go('adminHome')">›</button><h2>الشكاوى والبلاغات</h2><div class="ghost"></div></div>
+  <div class="list">
+    <div class="row"><div><h4>تأخر في الرد</h4><p>بلاغ من مستفيد حول أخصائي</p></div><span class="badge">جديد</span></div>
+    <div class="row"><div><h4>طلب استرجاع مبلغ</h4><p>جلسة لم تتم بسبب مشكل تقني</p></div><span class="badge">قيد المعالجة</span></div>
+    <div class="row"><div><h4>محتوى غير مناسب</h4><p>بلاغ حول منشور توعوي</p></div><span class="status-red">مهم</span></div>
+  </div>
+</section>
+
+<section class="screen" id="adminDone">
+  <div class="success">
+    <div class="check"></div>
+    <h2>تم تنفيذ العملية</h2>
+    <p>تم حفظ القرار داخل لوحة الإدارة.</p>
+    <button class="btn primary" onclick="go('adminHome')">العودة إلى لوحة الإدارة</button>
+  </div>
+</section>
+
+
+<section class="screen" id="paymentMethods">
+  <div class="topbar"><button class="back" onclick="go('booking')">›</button><h2>اختيار وسيلة الدفع</h2><div class="ghost"></div></div>
+  <div class="payment-card">
+    <div class="kv"><span>المبلغ المطلوب</span><strong>4000 دج</strong></div>
+    <div class="kv"><span>الأخصائي</span><strong>د. نادية فاضل</strong></div>
+    <div class="kv"><span>الخدمة</span><strong>استشارة فيديو</strong></div>
+    <div class="method-list">
+      <button class="method-btn" onclick="go('baridiMobPay')"><span>BaridiMob / Edahabia</span><span>دفع إلكتروني</span></button>
+      <button class="method-btn" onclick="go('ccpTransfer')"><span>CCP</span><span>إيداع بريدي + رفع الإثبات</span></button>
+      <button class="method-btn" onclick="go('walletDeposit')"><span>إيداع في الوكالة</span><span>شحن رصيد التطبيق</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="baridiMobPay">
+  <div class="topbar"><button class="back" onclick="go('paymentMethods')">›</button><h2>BaridiMob / Edahabia</h2><div class="ghost"></div></div>
+  <div class="epay-wrap">
+    <div class="epay-logo">ALGERIE POSTE</div>
+    <div class="epay-sub">واجهة دفع إلكتروني داخل النموذج الأولي</div>
+    <div class="epay-title">INFORMATIONS PERSONNELLES</div>
+    <div class="epay-card">
+      <table class="epay-order"><tr><th>COMMANDE N°</th><th>TOTAL</th></tr><tr><td>D7000683492</td><td>4000.00 DZD</td></tr></table>
+      <label>Numéro de la carte</label><input placeholder="0000 0000 0000 0000">
+      <div class="payment-grid"><div><label>Date d'expiration</label><input placeholder="12 / 2028"></div><div><label>CVV2</label><input placeholder="***"></div></div>
+      <label>Nom et Prénom</label><input placeholder="Nom complet">
+      <button class="btn teal" onclick="go('paymentPending')">Valider et envoyer</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="ccpTransfer">
+  <div class="topbar"><button class="back" onclick="go('paymentMethods')">›</button><h2>الدفع عبر CCP</h2><div class="ghost"></div></div>
+  <div class="proof-card">
+    <div class="section" style="margin:0 0 8px"><h3>تعليمات الإيداع</h3><span class="badge">4000 دج</span></div>
+    <p>يمكنك التوجه إلى البريد وإيداع المبلغ في حساب الشركة، ثم رفع إثبات الدفع ليتم مراجعته داخل الإدارة.</p>
+    <div class="info-chip">رقم CCP الخاص بالشركة: 0123456789 22</div>
+    <div class="money-note">اسم المستفيد: شركة المنصة الرقمية — المرجع المطلوب: NF-BOOK-4000</div>
+    <label>رقم العملية أو المرجع</label><input placeholder="اكتب رقم العملية">
+    <label>إرفاق وصل الدفع</label><input type="file">
+    <label>ملاحظات إضافية</label><textarea placeholder="يمكنك كتابة أي ملاحظة مرتبطة بعملية الدفع"></textarea>
+    <button class="btn primary" onclick="go('paymentPending')">إرسال إثبات الدفع</button>
+  </div>
+</section>
+
+<section class="screen" id="walletDeposit">
+  <div class="topbar"><button class="back" onclick="go('paymentMethods')">›</button><h2>شحن الرصيد عبر الوكالة</h2><div class="ghost"></div></div>
+  <div class="proof-card">
+    <h3>إيداع لتحويله إلى رصيد داخل التطبيق</h3>
+    <p>يمكن للمستفيد إيداع مبلغ في الوكالة المعتمدة، وبعد التحقق يتحول المبلغ إلى رصيد يُستخدم لحجز المواعيد.</p>
+    <label>المبلغ المراد شحنه</label><input placeholder="مثال: 5000 دج">
+    <label>اسم الوكالة أو الولاية</label><input placeholder="اكتب اسم الوكالة">
+    <label>إرفاق وصل أو إثبات الإيداع</label><input type="file">
+    <button class="btn primary" onclick="go('paymentPending')">إرسال الطلب للمراجعة</button>
+  </div>
+</section>
+
+<section class="screen" id="paymentPending">
+  <div class="pending-box">
+    <div class="pending-icon">⌛</div>
+    <h2>تم إرسال العملية</h2>
+    <p>سيتم التحقق من الدفع أولاً، وبعدها يتم تثبيت الموعد أو إضافة الرصيد حسب الطريقة المختارة.</p>
+    <button class="btn primary" onclick="go('beneficiaryHome')">العودة إلى الرئيسية</button>
+  </div>
+</section>
+
+<section class="screen" id="specialistSubscriptions">
+  <div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>اشتراكات الأخصائيين</h2><div class="ghost"></div></div>
+  <p>خطط مدفوعة لزيادة الظهور في البحث وعرض محتوى أكثر.</p>
+  <div class="plan-card"><div class="plan-head"><div><h3>خطة بداية</h3><p>ظهور أفضل من الحساب العادي</p></div><div class="plan-price">2000 دج</div></div><div class="kv"><span>المدة</span><strong>شهرياً</strong></div><div class="kv"><span>المزايا</span><strong>ظهور أعلى + شارة مميزة</strong></div><button class="btn secondary" onclick="go('specialistSubscriptionPay')">اختيار الخطة</button></div>
+  <div class="plan-card featured"><div class="plan-head"><div><h3>خطة احترافية</h3><p>انتشار أوسع داخل البحث</p></div><div class="plan-price">4000 دج</div></div><div class="kv"><span>المدة</span><strong>شهرياً</strong></div><div class="kv"><span>المزايا</span><strong>ظهور واسع + فيديوهات + أولوية بالبحث</strong></div><button class="btn primary" onclick="go('specialistSubscriptionPay')">اختيار الخطة</button></div>
+  <div class="plan-card"><div class="plan-head"><div><h3>خطة النخبة</h3><p>أعلى ظهور ودعم ترويجي</p></div><div class="plan-price">7000 دج</div></div><div class="kv"><span>المدة</span><strong>شهرياً</strong></div><div class="kv"><span>المزايا</span><strong>الظهور أولاً + فيديوهات + محتوى مميز</strong></div><button class="btn secondary" onclick="go('specialistSubscriptionPay')">اختيار الخطة</button></div>
+</section>
+
+<section class="screen" id="specialistSubscriptionPay">
+  <div class="topbar"><button class="back" onclick="go('specialistSubscriptions')">›</button><h2>دفع الاشتراك</h2><div class="ghost"></div></div>
+  <div class="payment-card"><div class="kv"><span>الخطة المختارة</span><strong>الخطة الاحترافية</strong></div><div class="kv"><span>السعر</span><strong>4000 دج / شهر</strong></div><div class="method-list"><button class="method-btn" onclick="go('paymentPending')"><span>BaridiMob</span><span>دفع مباشر</span></button><button class="method-btn" onclick="go('ccpTransfer')"><span>CCP</span><span>إيداع + إثبات</span></button></div></div>
+</section>
+
+<section class="screen" id="specialistPayouts">
+  <div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>مدفوعات الأخصائي</h2><div class="ghost"></div></div>
+  <div class="card"><div class="kv"><span>إجمالي المدفوع هذا الأسبوع</span><strong>18,000 دج</strong></div><div class="kv"><span>جلسة فيديو</span><strong>مبلغ محول</strong></div><div class="kv"><span>جلسة حضورية</span><strong>مبلغ محول</strong></div></div>
+  <div class="list"><div class="row"><div><h4>جلسة سارة محمدي</h4><p>تم الدفع من المستفيد</p></div><span class="green">محول</span></div><div class="row"><div><h4>جلسة أمين بن علي</h4><p>تم الدفع من المستفيد</p></div><span class="green">محول</span></div></div>
+</section>
+
+<section class="screen" id="adminPayments">
+  <div class="topbar"><button class="back" onclick="go('adminHome')">›</button><h2>إشعارات الدفع</h2><div class="ghost"></div></div>
+  <div class="stats"><div class="stat"><b>4000</b><span>دج آخر عملية</span></div><div class="stat"><b>مؤكد</b><span>حالة التحويل</span></div><div class="stat"><b>24</b><span>دفعات هذا الشهر</span></div></div>
+  <div class="list">
+    <div class="row"><div><h4>تم دفع جلسة د. نادية فاضل</h4><p>المستفيد: سارة محمدي — استشارة فيديو</p></div><span class="badge">تم التحقق</span></div>
+    <div class="row"><div><h4>تحويل مستحق الأخصائي</h4><p>تم تحويل المبلغ الخاص بالأخصائي تلقائياً بعد اعتماد العملية</p></div><span class="green">مكتمل</span></div>
+    <div class="row"><div><h4>حصة المنصة</h4><p>تم إيداع حصة الشركة تلقائياً في حساب المنصة</p></div><span class="badge">تلقائي</span></div>
+  </div>
+</section>
+
+
+
+
+<section class="screen" id="beneficiaryDisorderGroups">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryHome')">›</button><h2>مجموعات الدعم</h2><div class="ghost"></div></div>
+  <div class="hero">
+    <h2>مجموعات تواصل بإشراف أخصائيين</h2>
+    <p>اختر المجموعة المناسبة، أرسل طلب دخول، ثم تابع الرسائل والإعلانات واللقاءات الجماعية داخل المنصة.</p>
+  </div>
+
+  <div class="section"><h3>المجموعات المتاحة</h3><span class="badge">طلب دخول</span></div>
+
+  <div class="group-tiles">
+    <div class="group-tile" onclick="go('requestAnxietyGroup')" role="button" tabindex="0">
+      <div>
+        <div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 20c.7-3 2.2-5 4.5-5s3.8 2 4.5 5 M11 20c.8-3 2.4-5 5-5s4.2 2 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>القلق والتوتر</h4>
+        <p>أسئلة وتمارين تهدئة ومتابعة جماعية.</p>
+      </div>
+      <div>
+        <div class="group-actions"><span class="group-chip">124 عضو</span><span class="group-chip orange">د. نادية فاضل</span></div>
+        <div class="meeting-strip"><span>المكالمة القادمة</span><span>الأحد 20:00</span></div>
+        <button class="request-mini orange">طلب دخول</button>
+      </div>
+    </div>
+
+    <div class="group-tile" onclick="go('requestDepressionGroup')" role="button" tabindex="0">
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5h14v10H8l-4 4V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>الاكتئاب والدعم النفسي</h4>
+        <p>دعم آمن ومشاركات مراقبة من المختصين.</p>
+      </div>
+      <div>
+        <div class="group-actions"><span class="group-chip">96 عضو</span><span class="group-chip orange">د. سامي بن عيسى</span></div>
+        <div class="meeting-strip"><span>جلسة جماعية</span><span>الثلاثاء 19:30</span></div>
+        <button class="request-mini">طلب دخول</button>
+      </div>
+    </div>
+
+    <div class="group-tile" onclick="go('requestSpeechGroup')" role="button" tabindex="0">
+      <div>
+        <div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15H6V3Z M9 11h6 M9 15h6 M9 7h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>اضطرابات النطق</h4>
+        <p>تمارين ونصائح للأولياء والطلبة.</p>
+      </div>
+      <div>
+        <div class="group-actions"><span class="group-chip">78 عضو</span><span class="group-chip orange">د. مراد قاسمي</span></div>
+        <div class="meeting-strip"><span>ورشة فيديو</span><span>الخميس 18:00</span></div>
+        <button class="request-mini orange">طلب دخول</button>
+      </div>
+    </div>
+
+    <div class="group-tile" onclick="go('requestAutismGroup')" role="button" tabindex="0">
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10v10H4V7Z M14 11l6-4v10l-6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>طيف التوحد</h4>
+        <p>تبادل خبرات يومية بين الأولياء والمختصين.</p>
+      </div>
+      <div>
+        <div class="group-actions"><span class="group-chip">64 عضو</span><span class="group-chip orange">د. هبة سعدي</span></div>
+        <div class="meeting-strip"><span>لقاء مباشر</span><span>السبت 17:00</span></div>
+        <button class="request-mini">طلب دخول</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="screen" id="requestAnxietyGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة القلق والتوتر</h3><p>تحت إشراف: د. نادية فاضل. بعد قبول الطلب يمكنك متابعة الرسائل والردود وحضور المكالمات الجماعية.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان المجموعة</h4><p>المكالمة القادمة: الأحد 20:00 حول “طرق تهدئة نوبات القلق قبل النوم”.</p></div>
+  <div class="card">
+    <label>سبب طلب الانضمام</label>
+    <textarea placeholder="اكتب باختصار لماذا تريد الانضمام لهذه المجموعة"></textarea>
+    <button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button>
+  </div>
+</section>
+
+<section class="screen" id="anxietyGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>مجموعة القلق والتوتر</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>جلسة فيديو جماعية يوم الأحد 20:00 بإشراف د. نادية فاضل.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. نادية فاضل</span><span>أخصائية</span></div><p>تمرين اليوم: 4 ثواني شهيق، 4 ثواني توقف، 6 ثواني زفير.</p></div>
+    <div class="chat-msg"><div class="sender"><span>مستفيد</span><span>سؤال</span></div><p>هل القلق قبل النوم طبيعي؟ أحتاج طريقة لتهدئة التفكير.</p></div>
+    <div class="chat-msg specialist"><div class="sender"><span>د. نادية فاضل</span><span>رد</span></div><p>نعم يحدث كثيراً. جرّب كتابة الأفكار في ورقة قبل النوم ثم تطبيق تمرين التنفس.</p></div>
+  </div>
+  <div class="card"><label>اكتب رسالة</label><textarea placeholder="اكتب رسالتك داخل المجموعة"></textarea><button class="btn primary">إرسال</button></div>
+</section>
+
+<section class="screen" id="requestDepressionGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة الاكتئاب والدعم النفسي</h3><p>تحت إشراف: د. سامي بن عيسى. المجموعة مخصصة للدعم الجماعي المنظم والمتابعة العامة.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان المجموعة</h4><p>اللقاء القادم: الثلاثاء 19:30 حول “خطوات صغيرة لاستعادة النشاط اليومي”.</p></div>
+  <div class="card"><label>سبب طلب الانضمام</label><textarea placeholder="اكتب سبب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="depressionGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>مجموعة الاكتئاب والدعم</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>جلسة صوت وصورة الثلاثاء 19:30 بإشراف د. سامي بن عيسى.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. سامي بن عيسى</span><span>أخصائي</span></div><p>ابدأ بخطوة صغيرة اليوم، مثل المشي 10 دقائق أو ترتيب مساحة صغيرة.</p></div>
+    <div class="chat-msg"><div class="sender"><span>مستفيد</span><span>تجربة</span></div><p>المتابعة الأسبوعية ساعدتني أحافظ على روتين بسيط.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="requestSpeechGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة اضطرابات النطق</h3><p>تحت إشراف: د. مراد قاسمي. المجموعة للأولياء والمستفيدين المهتمين بتمارين النطق والمتابعة.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان المجموعة</h4><p>ورشة فيديو الخميس 18:00 حول تمارين الأصوات القصيرة للأطفال.</p></div>
+  <div class="card"><label>سبب طلب الانضمام</label><textarea placeholder="اكتب سبب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="speechGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>مجموعة اضطرابات النطق</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>ورشة جماعية الخميس 18:00 بإشراف د. مراد قاسمي.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. مراد قاسمي</span><span>أرطوفوني</span></div><p>تمرين اليوم: تكرار الأصوات القصيرة أمام المرآة لمدة 5 دقائق.</p></div>
+    <div class="chat-msg"><div class="sender"><span>ولي أمر</span><span>متابعة</span></div><p>طفلي يتحسن مع التمارين الصوتية اليومية.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="requestAutismGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة طيف التوحد</h3><p>تحت إشراف: د. هبة سعدي. المجموعة للأولياء والمختصين لتبادل تجارب المتابعة اليومية.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان المجموعة</h4><p>لقاء مباشر السبت 17:00 حول الجداول البصرية والروتين اليومي.</p></div>
+  <div class="card"><label>سبب طلب الانضمام</label><textarea placeholder="اكتب سبب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="autismGroup">
+  <div class="topbar"><button class="back" onclick="go('beneficiaryDisorderGroups')">›</button><h2>مجموعة طيف التوحد</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء جماعي السبت 17:00 بإشراف د. هبة سعدي.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. هبة سعدي</span><span>أخصائية</span></div><p>استعمال جدول بصري يساعد الطفل على فهم التسلسل اليومي.</p></div>
+    <div class="chat-msg"><div class="sender"><span>ولي أمر</span><span>سؤال</span></div><p>هل تغيير الروتين المفاجئ يزيد من التوتر؟</p></div>
+  </div>
+</section>
+
+
+<section class="screen" id="specialistProfessionalGroups">
+  <div class="topbar"><button class="back" onclick="go('specialistHome')">›</button><h2>مجتمع الأخصائيين</h2><div class="ghost"></div></div>
+  <div class="hero">
+    <h2>مجموعات مهنية للأخصائيين</h2>
+    <p>اختر مجموعة تخصصك، أرسل طلب دخول، ثم شارك في المحادثات المهنية واللقاءات الجماعية داخل المنصة.</p>
+  </div>
+
+  <div class="section"><h3>المجموعات المتاحة</h3><span class="badge">مهنية</span></div>
+
+  <div class="group-wide-card" onclick="go('joinPsychologistsGroup')" role="button" tabindex="0">
+    <div class="group-wide-head">
+      <div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 20c.7-3 2.2-5 4.5-5s3.8 2 4.5 5 M11 20c.8-3 2.4-5 5-5s4.2 2 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h4>مجموعة الأخصائيين النفسيين</h4><p>تبادل أدوات التقييم ومناقشة حالات عامة دون كشف الهوية.</p></div>
+    </div>
+    <div class="group-actions"><span class="group-chip">42 عضو</span><span class="group-chip orange">المسؤولة: د. نادية فاضل</span></div>
+    <div class="meeting-strip"><span>لقاء قادم</span><span>الأحد 20:00</span></div>
+    <button class="request-mini orange">طلب دخول</button>
+  </div>
+
+  <div class="group-wide-card" onclick="go('joinOrthophonistsGroup')" role="button" tabindex="0">
+    <div class="group-wide-head">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15H6V3Z M9 11h6 M9 15h6 M9 7h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h4>مجموعة الأرطوفونيين</h4><p>تمارين نطق، ملفات تدريبية، ومشاركة طرق التعامل مع الأطفال.</p></div>
+    </div>
+    <div class="group-actions"><span class="group-chip">31 عضو</span><span class="group-chip orange">المسؤول: د. مراد قاسمي</span></div>
+    <div class="meeting-strip"><span>لقاء قادم</span><span>الثلاثاء 19:30</span></div>
+    <button class="request-mini">طلب دخول</button>
+  </div>
+
+  <div class="group-wide-card" onclick="go('joinOccupationalGroup')" role="button" tabindex="0">
+    <div class="group-wide-head">
+      <div class="icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10v10H4V7Z M14 11l6-4v10l-6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h4>مجموعة العلاج الوظيفي</h4><p>أفكار للمتابعة، خطط تدخل، ومراجع مهنية.</p></div>
+    </div>
+    <div class="group-actions"><span class="group-chip">18 عضو</span><span class="group-chip orange">المسؤولة: د. هبة سعدي</span></div>
+    <div class="meeting-strip"><span>لقاء قادم</span><span>الخميس 18:00</span></div>
+    <button class="request-mini orange">طلب دخول</button>
+  </div>
+</section>
+
+
+<section class="screen" id="joinPsychologistsGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة الأخصائيين النفسيين</h3><p>مجموعة مهنية مغلقة، فيها محادثات وخبرات ولقاءات جماعية بالصوت والصورة داخل المنصة.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان</h4><p>اللقاء القادم الأحد 20:00 حول أدوات متابعة اضطرابات القلق.</p></div>
+  <div class="card"><label>سبب الانضمام</label><textarea placeholder="اكتب تخصصك وسبب طلب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="psychologistsGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>مجموعة الأخصائيين النفسيين</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء جماعي الأحد 20:00 بإدارة د. نادية فاضل.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. نادية فاضل</span><span>مشرفة</span></div><p>شاركت نموذج متابعة أسبوعية للحالات القلقة.</p></div>
+    <div class="chat-msg"><div class="sender"><span>أخصائي</span><span>نقاش</span></div><p>هل تفضلون استعمال مقياس قصير قبل كل جلسة؟</p></div>
+  </div>
+</section>
+
+<section class="screen" id="joinOrthophonistsGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة الأرطوفونيين</h3><p>مجموعة مهنية لتبادل التمارين والملفات والخبرات بين الأرطوفونيين.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء الثلاثاء 19:30 حول أدوات العلاج النطقي للأطفال.</p></div>
+  <div class="card"><label>سبب الانضمام</label><textarea placeholder="اكتب تخصصك وسبب طلب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="orthophonistsGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>مجموعة الأرطوفونيين</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء جماعي الثلاثاء 19:30 بإشراف د. مراد قاسمي.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. مراد قاسمي</span><span>مشرف</span></div><p>أرفقت خطة تدريب صوتي للأطفال لمدة أسبوع.</p></div>
+    <div class="chat-msg"><div class="sender"><span>أخصائية</span><span>سؤال</span></div><p>هل يمكن استعمال نفس الخطة مع حالات تأخر النطق البسيطة؟</p></div>
+  </div>
+</section>
+
+<section class="screen" id="joinOccupationalGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>طلب دخول المجموعة</h2><div class="ghost"></div></div>
+  <div class="request-box"><h3>مجموعة العلاج الوظيفي</h3><p>مجموعة لتبادل خطط تدخل ومراجع مهنية بين المختصين.</p></div>
+  <div class="request-note">بعد إرسال الطلب لن يتم فتح المجموعة مباشرة. ستتم مراجعة الطلب أولاً ثم يصلك إشعار عند القبول.</div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء الخميس 18:00 حول الجداول البصرية والروتين العلاجي.</p></div>
+  <div class="card"><label>سبب الانضمام</label><textarea placeholder="اكتب تخصصك وسبب طلب الانضمام"></textarea><button class="btn primary" onclick="go('groupRequestReceived')">طلب الانضمام</button></div>
+</section>
+
+<section class="screen" id="occupationalGroup">
+  <div class="topbar"><button class="back" onclick="go('specialistProfessionalGroups')">›</button><h2>مجموعة العلاج الوظيفي</h2><div class="ghost"></div></div>
+  <div class="announce-card"><h4>إعلان</h4><p>لقاء جماعي الخميس 18:00 بإشراف د. هبة سعدي.</p></div>
+  <div class="chat-box">
+    <div class="chat-msg specialist"><div class="sender"><span>د. هبة سعدي</span><span>مشرفة</span></div><p>نموذج جدول بصري للروتين اليومي للأطفال.</p></div>
+    <div class="chat-msg"><div class="sender"><span>أخصائي</span><span>مشاركة</span></div><p>أستخدم بطاقات مصورة لتقليل مقاومة تغيير النشاط.</p></div>
+  </div>
+</section>
+
+
+<section class="screen" id="groupRequestReceived">
+  <div class="success">
+    <div class="check"></div>
+    <h2>تم إرسال طلب الانضمام</h2>
+    <p>تم استلام طلبك بنجاح. ستراجعه إدارة المنصة أو مشرف المجموعة، وبعد القبول سيظهر لك إشعار ويمكنك الدخول إلى المجموعة.</p>
+    <button class="btn primary" onclick="go('welcome')">العودة للرئيسية</button>
+  </div>
+</section>
+
+</div>
+<script>
+const ORIGINAL_TEXT = new Map();
+const DICT = {"Français": {"راحة": "Raha", "منصة دعم نفسي جزائرية": "Plateforme algérienne de soutien psychologique", "تطبيق رقمي يقرّب الدعم النفسي من الجميع": "Une application qui rapproche le soutien psychologique de tous", "يربط المستفيدين بالأخصائيين، ويوفر حجز مواعيد، متابعة ذكية، محتوى توعوي، وتمارين منزلية في بيئة آمنة ومحلية.": "Elle relie les bénéficiaires aux spécialistes avec rendez-vous, suivi intelligent, contenu de sensibilisation et exercices à domicile.", "ابدأ الآن": "Commencer", "تسجيل الدخول": "Connexion", "اختيار نوع الحساب": "Choisir le type de compte", "مستفيد / ولي أمر": "Bénéficiaire / Parent", "أخصائي": "Spécialiste", "طالب": "Étudiant", "إدارة": "Administration", "حلولنا للطلبة": "Nos solutions pour les étudiants", "فرص تدريبية لطلاب الصحة النفسية والعلاج النطقي، مع ربط مباشر بالأخصائيين والعيادات.": "Stages pour les étudiants en santé mentale et orthophonie, avec lien direct vers spécialistes et cliniques.", "فرص تدريبية": "Stages", "فرص مقدمة من أخصائيين وعيادات.": "Offres proposées par des spécialistes et cliniques.", "أماكن العيادات": "Cliniques", "عيادات ومراكز في سطيف ووهران.": "Cliniques et centres à Sétif et Oran.", "تواصل مباشر": "Contact direct", "إرسال رسالة مباشرة للشركة.": "Envoyer un message direct à l’entreprise.", "تبادل الخبرات": "Échange d’expériences", "المجموعات التفاعلية": "Groupes interactifs", "مجموعات حسب الاضطراب ومجموعات خاصة بالأخصائيين.": "Groupes par trouble et groupes privés pour spécialistes.", "مجموعات تعلم ومتابعة بين الطلبة.": "Groupes d’apprentissage et de suivi entre étudiants.", "اضغط للدخول": "Entrer", "فرص تدريبية من طرف أخصائيين": "Stages proposés par des spécialistes", "فرص موجهة لطلاب الصحة النفسية والأرطوفونيا والعلاج النطقي للتطبيق العملي داخل عيادات ومراكز متخصصة.": "Stages pour étudiants en psychologie, orthophonie et thérapie du langage dans des centres spécialisés.", "فرص متاحة": "Offres disponibles", "تربص في عيادة نفسية — سطيف": "Stage en clinique psychologique — Sétif", "إشراف: د. نادية فاضل — شهر واحد — ملاحظات جلسات وتطبيق عملي.": "Encadrement: Dr Nadia Fadel — un mois — observation et pratique.", "تدريب أرطوفونيا للأطفال — سطيف": "Stage orthophonie enfants — Sétif", "مركز النور — حصص نطق للأطفال ومتابعة تمارين منزلية.": "Centre Ennour — séances de langage pour enfants et suivi.", "تربص علاج نطقي — وهران": "Stage thérapie du langage — Oran", "عيادة الشفاء — مقابلات أولية وتقييمات تحت إشراف مختص.": "Clinique Chifa — entretiens et évaluations supervisés.", "مرافقة أسرية — وهران": "Accompagnement familial — Oran", "مركز الأمل — تدريب على التواصل مع الأولياء وحفظ الخصوصية.": "Centre El Amal — communication avec les parents et confidentialité.", "طلب فرصة تدريب": "Demander un stage", "اختر الولاية": "Choisir la wilaya", "نوع المركز": "Type de centre", "عيادات ومراكز مقترحة": "Cliniques et centres proposés", "رسالة مباشرة إلى الشركة": "Message direct à l’entreprise", "هذه الرسالة تصل إلى إدارة المنصة، وليس إلى الأخصائي مباشرة.": "Ce message est envoyé à l’administration de la plateforme, pas directement au spécialiste.", "نوع الطلب": "Type de demande", "الموضوع": "Sujet", "الرسالة": "Message", "إرسال للشركة": "Envoyer à l’entreprise", "مجتمع الطلبة": "Communauté étudiante", "مساحة مهنية لتبادل الدروس، التجارب التدريبية، الأسئلة، والموارد بين الطلبة مع إشراف مختصين.": "Espace professionnel pour partager cours, stages, questions et ressources sous supervision.", "المجموعات النشطة": "Groupes actifs", "طلب الانضمام": "Demander à rejoindre", "تم إرسال الطلب": "Demande envoyée", "سيتم مراجعة الطلب من طرف إدارة المنصة، وسيظهر الرد داخل التطبيق.": "La demande sera examinée par l’administration et la réponse apparaîtra dans l’application.", "العودة للطلبة": "Retour aux étudiants", "تسجيل الخروج": "Déconnexion", "العربية": "Arabe"}, "English": {"راحة": "Raha", "منصة دعم نفسي جزائرية": "Algerian mental health support platform", "تطبيق رقمي يقرّب الدعم النفسي من الجميع": "A digital app that brings mental support closer to everyone", "يربط المستفيدين بالأخصائيين، ويوفر حجز مواعيد، متابعة ذكية، محتوى توعوي، وتمارين منزلية في بيئة آمنة ومحلية.": "It connects beneficiaries with specialists and offers booking, smart follow-up, awareness content, and home exercises.", "ابدأ الآن": "Get started", "تسجيل الدخول": "Log in", "اختيار نوع الحساب": "Choose account type", "مستفيد / ولي أمر": "Beneficiary / Parent", "أخصائي": "Specialist", "طالب": "Student", "إدارة": "Admin", "حلولنا للطلبة": "Our solutions for students", "فرص تدريبية لطلاب الصحة النفسية والعلاج النطقي، مع ربط مباشر بالأخصائيين والعيادات.": "Training opportunities for mental health and speech therapy students, connected with specialists and clinics.", "فرص تدريبية": "Training opportunities", "فرص مقدمة من أخصائيين وعيادات.": "Opportunities provided by specialists and clinics.", "أماكن العيادات": "Clinic locations", "عيادات ومراكز في سطيف ووهران.": "Clinics and centers in Setif and Oran.", "تواصل مباشر": "Direct contact", "إرسال رسالة مباشرة للشركة.": "Send a direct message to the company.", "تبادل الخبرات": "Experience exchange", "المجموعات التفاعلية": "Interactive groups", "مجموعات حسب الاضطراب ومجموعات خاصة بالأخصائيين.": "Groups by disorder and private groups for specialists.", "مجموعات تعلم ومتابعة بين الطلبة.": "Learning and follow-up groups for students.", "اضغط للدخول": "Tap to enter", "فرص تدريبية من طرف أخصائيين": "Training offered by specialists", "فرص موجهة لطلاب الصحة النفسية والأرطوفونيا والعلاج النطقي للتطبيق العملي داخل عيادات ومراكز متخصصة.": "Training for psychology, orthophony, and speech therapy students inside specialized clinics and centers.", "فرص متاحة": "Available opportunities", "تربص في عيادة نفسية — سطيف": "Psychology clinic internship — Setif", "إشراف: د. نادية فاضل — شهر واحد — ملاحظات جلسات وتطبيق عملي.": "Supervisor: Dr. Nadia Fadel — one month — session observation and practice.", "تدريب أرطوفونيا للأطفال — سطيف": "Children orthophony training — Setif", "مركز النور — حصص نطق للأطفال ومتابعة تمارين منزلية.": "Ennour Center — child speech sessions and home exercise follow-up.", "تربص علاج نطقي — وهران": "Speech therapy internship — Oran", "عيادة الشفاء — مقابلات أولية وتقييمات تحت إشراف مختص.": "Chifa Clinic — first interviews and supervised assessments.", "مرافقة أسرية — وهران": "Family support — Oran", "مركز الأمل — تدريب على التواصل مع الأولياء وحفظ الخصوصية.": "El Amal Center — training on parent communication and privacy.", "طلب فرصة تدريب": "Apply for training", "اختر الولاية": "Choose province", "نوع المركز": "Center type", "عيادات ومراكز مقترحة": "Suggested clinics and centers", "رسالة مباشرة إلى الشركة": "Direct message to company", "هذه الرسالة تصل إلى إدارة المنصة، وليس إلى الأخصائي مباشرة.": "This message goes to the platform administration, not directly to a specialist.", "نوع الطلب": "Request type", "الموضوع": "Subject", "الرسالة": "Message", "إرسال للشركة": "Send to company", "مجتمع الطلبة": "Student community", "مساحة مهنية لتبادل الدروس، التجارب التدريبية، الأسئلة، والموارد بين الطلبة مع إشراف مختصين.": "A professional space to share lessons, training experiences, questions, and resources under specialist supervision.", "المجموعات النشطة": "Active groups", "طلب الانضمام": "Request to join", "تم إرسال الطلب": "Request sent", "سيتم مراجعة الطلب من طرف إدارة المنصة، وسيظهر الرد داخل التطبيق.": "The request will be reviewed by platform administration, and the reply will appear in the app.", "العودة للطلبة": "Back to students", "تسجيل الخروج": "Log out", "العربية": "Arabic"}};
+
+function go(id){
+  const target = document.getElementById(id);
+  if(!target){ return; }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  target.classList.add('active');
+  target.scrollTop = 0;
+}
+
+function normalizeText(t){ return (t || '').replace(/\s+/g,' ').trim(); }
+
+function rememberOriginals(){
+  document.querySelectorAll('h1,h2,h3,h4,p,label,span,.tagline,option').forEach(el=>{
+    if(!ORIGINAL_TEXT.has(el)){
+      ORIGINAL_TEXT.set(el, normalizeText(el.textContent));
+    }
+  });
+  document.querySelectorAll('input,textarea').forEach(el=>{
+    if(el.placeholder && !el.dataset.originalPlaceholder){
+      el.dataset.originalPlaceholder = el.placeholder;
+    }
+  });
+}
+
+function applyLanguage(lang){
+  rememberOriginals();
+  const dict = DICT[lang] || {};
+  document.documentElement.lang = lang === 'English' ? 'en' : lang === 'Français' ? 'fr' : 'ar';
+  document.documentElement.dir = lang === 'العربية' ? 'rtl' : 'ltr';
+  document.querySelectorAll('h1,h2,h3,h4,p,label,span,.tagline,option').forEach(el=>{
+    const original = ORIGINAL_TEXT.get(el);
+    if(!original) return;
+    el.textContent = lang === 'العربية' ? original : (dict[original] || original);
+  });
+  document.querySelectorAll('input,textarea').forEach(el=>{
+    const original = el.dataset.originalPlaceholder;
+    if(!original) return;
+    el.placeholder = lang === 'العربية' ? original : (dict[original] || original);
+  });
+  document.querySelectorAll('.lang-select').forEach(sel=>{
+    sel.value = lang;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.screen').forEach(function(screen){
+    if(screen.querySelector('.utility-bar')) return;
+    screen.classList.add('has-utility');
+    const bar = document.createElement('div');
+    bar.className = 'utility-bar';
+    const showLogout = screen.id !== 'welcome';
+    bar.innerHTML =
+      '<div>' + (showLogout ? '<button class="logout-link" type="button">تسجيل الخروج</button>' : '') + '</div>' +
+      '<select class="lang-select" aria-label="اختيار اللغة"><option value="العربية" selected>العربية</option><option value="Français">Français</option><option value="English">English</option></select>';
+    screen.prepend(bar);
+    const logout = bar.querySelector('.logout-link');
+    if(logout){ logout.addEventListener('click', function(){ go('welcome'); }); }
+  });
+  rememberOriginals();
+  document.querySelectorAll('.lang-select').forEach(sel=>{
+    sel.addEventListener('change', function(){ applyLanguage(this.value); });
+  });
+});
+</script>
+
+
+
+
+<script>
+(function(){
+  function makeRipple(el, ev){
+    if(!el) return;
+    var rect = el.getBoundingClientRect();
+    var x = (ev && (ev.clientX || (ev.touches && ev.touches[0] && ev.touches[0].clientX))) || (rect.left + rect.width/2);
+    var y = (ev && (ev.clientY || (ev.touches && ev.touches[0] && ev.touches[0].clientY))) || (rect.top + rect.height/2);
+    el.style.setProperty("--tap-x", (x - rect.left) + "px");
+    el.style.setProperty("--tap-y", (y - rect.top) + "px");
+    el.classList.remove("tap-rippling");
+    void el.offsetWidth;
+    el.classList.add("tap-rippling","tap-glow");
+    setTimeout(function(){ el.classList.remove("tap-rippling","tap-glow"); }, 680);
+  }
+
+  function attachTargets(){
+    var selector = "button, .btn, .role, .feature, .specialist, .row, .card[onclick], .plan-card, .method-btn, .tab, .student-tap, .group-tile, .group-wide-card, .enter-chip";
+    document.querySelectorAll(selector).forEach(function(el){
+      el.classList.add("tap-ripple-target");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", attachTargets);
+  document.addEventListener("click", function(ev){
+    var target = ev.target.closest(".tap-ripple-target, button, .btn, .role, .feature, .specialist, .row, .card[onclick], .plan-card, .method-btn, .tab, .student-tap, .group-tile, .group-wide-card");
+    if(target) makeRipple(target, ev);
+  }, true);
+
+  var originalGo = window.go;
+  if(typeof originalGo === "function"){
+    window.go = function(id){
+      attachTargets();
+      return originalGo(id);
+    };
+  }
+  setInterval(attachTargets, 1200);
+})();
+</script>
+
+
+<script>
+(function(){
+  function markClickable(){
+    var selector = [
+      "button",
+      "a",
+      "[onclick]",
+      ".btn",
+      ".role",
+      ".feature",
+      ".specialist",
+      ".row",
+      ".tab",
+      ".student-tap",
+      ".group-tile",
+      ".group-wide-card",
+      ".method-btn",
+      ".price-card",
+      ".benefit-card",
+      ".plan-card",
+      ".float-chat",
+      ".specialist-link",
+      ".enter-chip",
+      "select",
+      "input",
+      "textarea"
+    ].join(",");
+    document.querySelectorAll(selector).forEach(function(el){
+      el.classList.add("edge-glow-target");
+    });
+  }
+
+  function glow(el){
+    if(!el) return;
+    el.classList.remove("edge-glowing");
+    void el.offsetWidth;
+    el.classList.add("edge-glowing");
+    setTimeout(function(){ el.classList.remove("edge-glowing"); }, 520);
+  }
+
+  document.addEventListener("DOMContentLoaded", markClickable);
+
+  document.addEventListener("pointerdown", function(e){
+    var el = e.target.closest(".edge-glow-target, button, a, [onclick], .btn, .role, .feature, .specialist, .row, .tab, .student-tap, .group-tile, .group-wide-card, .method-btn, .price-card, .benefit-card, .plan-card, .float-chat, .specialist-link, .enter-chip, select, input, textarea");
+    if(el) glow(el);
+  }, true);
+
+  document.addEventListener("click", function(){
+    markClickable();
+  }, true);
+
+  setInterval(markClickable, 900);
+})();
+</script>
+
+</body>
+</html>
